@@ -48,6 +48,7 @@ const ar: Dictionary = {
       { key: "private", label: "المناسبات الخاصة" },
     ],
     heroDeviceLabel: "موقع دعوة يوسف ومريم على شاشة جوال",
+    collectionTitle: "جميع التصاميم",
     availableTitle: "التصميمات المتاحة",
     invitationsTitle: "دعوات الزفاف",
     invitationsBody: "تصاميم فاخرة لدعوات الزواج بتجربة موقع تفاعلية كاملة.",

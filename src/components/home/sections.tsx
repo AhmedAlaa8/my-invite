@@ -1,7 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { ForwardArrow } from "@/components/ui/icons";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { publishedUrlOf } from "@/data/published-invitations";
 import { routes } from "@/lib/routes";
 import type { Design, Locale } from "@/types";
 
@@ -15,6 +17,55 @@ function Flourished({ id, children }: { id: string; children: string }) {
       </h2>
       <span aria-hidden className="ornament w-12 sm:w-24" />
     </div>
+  );
+}
+
+/**
+ * Every design in the collection, drifting past in an endless strip. Pauses on hover, stays
+ * still for reduced motion; each card opens its design page (a real invitation opens its own
+ * website in a new tab). The list is duplicated for a
+ * seamless loop, and the copy is hidden from assistive tech and the tab order.
+ */
+export function CollectionStrip({ locale, dict, designs }: { locale: Locale; dict: Dictionary; designs: Design[] }) {
+  const loop = [...designs, ...designs];
+  return (
+    <section className="py-14 sm:py-16" aria-labelledby="collection-title">
+      <div className="container-page">
+        <Flourished id="collection-title">{dict.home.collectionTitle}</Flourished>
+      </div>
+      <div className="marquee mt-10 overflow-hidden">
+        <ul className="marquee-track gap-6 px-3 py-4">
+          {loop.map((d, i) => {
+            const copy = i >= designs.length;
+            const thumb = d.images.thumbnail;
+            const published = publishedUrlOf(d.slug);
+            return (
+              <li key={`${d.slug}-${i}`} aria-hidden={copy || undefined} className="shrink-0">
+                <Link
+                  href={published ?? routes.design(locale, d.slug)}
+                  {...(published && { target: "_blank", rel: "noopener noreferrer" })}
+                  tabIndex={copy ? -1 : undefined}
+                  className="group block rounded-xl text-center"
+                >
+                  <Image
+                    src={thumb.src}
+                    alt=""
+                    width={thumb.width}
+                    height={thumb.height}
+                    sizes="220px"
+                    quality={70}
+                    className="h-72 w-auto rounded-xl shadow-lift ring-1 ring-line transition duration-500 group-hover:-translate-y-1.5 group-hover:ring-gold/60"
+                  />
+                  <span className="mt-3 block text-sm font-medium text-muted transition group-hover:text-gold">
+                    {d.title[locale]}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
   );
 }
 

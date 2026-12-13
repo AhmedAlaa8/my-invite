@@ -48,6 +48,7 @@ const en = {
       { key: "private", label: "Private occasions" },
     ],
     heroDeviceLabel: "The Yousef & Maryam invitation website on a phone",
+    collectionTitle: "The whole collection",
     availableTitle: "Available designs",
     invitationsTitle: "Wedding Invitations",
     invitationsBody: "Luxurious wedding invitations, each with a complete interactive website.",

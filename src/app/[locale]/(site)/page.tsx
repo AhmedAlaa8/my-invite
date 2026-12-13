@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Hero } from "@/components/home/hero";
-import { AvailableDesigns } from "@/components/home/sections";
+import { AvailableDesigns, CollectionStrip } from "@/components/home/sections";
 import { DemoTemplates, RealWork, type DemoTemplateItem, type RealWorkItem } from "@/components/home/showcase";
 import { JsonLd } from "@/components/ui/json-ld";
-import { getDesign } from "@/data/designs";
+import { getDesign, listedDesigns } from "@/data/designs";
 import { DEFAULT_TEMPLATE_ID, invitationTemplates } from "@/data/templates";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -103,6 +103,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
       <RealWork dict={dict} items={realWork(locale, dict)} />
       <DemoTemplates dict={dict} items={demoTemplates(locale)} allDesignsHref={routes.designs(locale)} />
+      <CollectionStrip locale={locale} dict={dict} designs={listedDesigns.filter((d) => d.type !== "collection")} />
       <AvailableDesigns
         locale={locale}
         dict={dict}

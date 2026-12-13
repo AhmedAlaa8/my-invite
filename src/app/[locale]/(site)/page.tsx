@@ -101,9 +101,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         sides={[pick("omar-nada"), pick("ahmed-sara")]}
         defaultHref={routes.invitation(locale, "yousef-maryam")}
       />
+      <CollectionStrip locale={locale} dict={dict} designs={listedDesigns.filter((d) => d.type !== "collection")} />
       <RealWork dict={dict} items={realWork(locale, dict)} />
       <DemoTemplates dict={dict} items={demoTemplates(locale)} allDesignsHref={routes.designs(locale)} />
-      <CollectionStrip locale={locale} dict={dict} designs={listedDesigns.filter((d) => d.type !== "collection")} />
       <AvailableDesigns
         locale={locale}
         dict={dict}

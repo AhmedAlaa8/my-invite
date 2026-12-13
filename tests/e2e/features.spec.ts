@@ -279,8 +279,12 @@ test.describe("homepage", () => {
     await expect(main.getByRole("heading", { name: "أحمد وعبير" })).toHaveCount(1);
     await expect(real.getByText("دعوة حقيقية")).toBeVisible();
     await expect(real.getByRole("link", { name: /افتح الدعوة/ })).toHaveAttribute("href", ORIGINAL);
-    await expect(main.locator('a[href*="Cartoon_v1"]')).toHaveCount(1);
+    await expect(real.locator('a[href*="Cartoon_v1"]')).toHaveCount(1);
     await expect(main.locator('a[href*="ahmed-abeer"]')).toHaveCount(0);
+    // The "all designs" strip lists the couple once too (its second artwork is not listed);
+    // its looped copy is hidden from assistive tech and the tab order.
+    const strip = page.locator("section", { has: page.getByRole("heading", { name: "جميع التصاميم" }) });
+    await expect(strip.locator('li:not([aria-hidden]) a[href*="Cartoon_v1"]')).toHaveCount(1);
 
     // Yousef & Maryam: once, as the approved design.
     await expect(main.getByRole("heading", { name: "يوسف ومريم" })).toHaveCount(1);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { designs } from "@/data/designs";
+import { listedDesigns as designs } from "@/data/designs";
 import { filterGallery, normalizeSearch } from "@/lib/gallery";
 import { toGalleryItem } from "@/lib/gallery-items";
 
@@ -14,7 +14,9 @@ describe("gallery filtering", () => {
   it("shows everything for All Designs, the default design first, then featured", () => {
     const all = run("all");
     expect(all).toHaveLength(designs.length);
-    expect(all.slice(0, 2)).toEqual(["yousef-maryam", "ahmed-abeer"]);
+    expect(all.slice(0, 3)).toEqual(["rayan-lama", "yousef-maryam", "ahmed-abeer"]);
+    // Each real invitation is listed once; its second artwork is an unlisted variant.
+    expect(all).not.toContain("ahmed-abeer-luxury");
   });
 
   it("filters by product", () => {
@@ -23,8 +25,8 @@ describe("gallery filtering", () => {
   });
 
   it("filters by language", () => {
-    // The default design is published in both languages, so it appears under both.
-    expect(run("en").sort()).toEqual(["adam-sarah", "english-collection", "omar-lina", "yousef-maryam"]);
+    // Template designs are published in both languages, so they appear under both.
+    expect(run("en").sort()).toEqual(["adam-sarah", "english-collection", "omar-lina", "rayan-lama", "yousef-maryam"]);
     expect(run("ar")).toContain("yousef-maryam");
     expect(run("ar")).not.toContain("adam-sarah");
   });
@@ -37,8 +39,8 @@ describe("gallery filtering", () => {
     expect(run("all", "emerald")).toEqual(expect.arrayContaining(["omar-nada", "omar-lina"]));
     expect(run("all", "زمردي")).toEqual(expect.arrayContaining(["omar-nada", "omar-lina"]));
     expect(run("all", "wax seal")).toEqual(["yousef-maryam-wax-seal"]);
-    expect(run("all", "default design")).toEqual(["yousef-maryam"]);
-    expect(run("all", "التصميم الافتراضي")).toEqual(["yousef-maryam"]);
+    expect(run("all", "default design")).toEqual(["rayan-lama"]);
+    expect(run("all", "التصميم الافتراضي")).toEqual(["rayan-lama"]);
   });
 
   it("matches Arabic names regardless of hamza and taa marbuta", () => {
@@ -58,8 +60,9 @@ describe("gallery filtering", () => {
 
   it("sorts newest by asset sequence", () => {
     const newest = run("all", "", "newest");
-    expect(newest[0]).toBe("yousef-maryam"); // the approved design, added last
-    expect(newest[1]).toBe("omar-lina"); // file 19
+    expect(newest[0]).toBe("rayan-lama"); // the Soft Romantic default, added last
+    expect(newest[1]).toBe("yousef-maryam"); // the approved design
+    expect(newest[2]).toBe("omar-lina"); // file 19
     expect(newest.at(-1)).toBe("amr-jana-pass"); // file 01
   });
 });

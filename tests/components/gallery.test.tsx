@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { ImgHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { Gallery } from "@/components/gallery/gallery";
-import { designs } from "@/data/designs";
+import { listedDesigns as designs } from "@/data/designs";
 import en from "@/i18n/dictionaries/en";
 import { galleryLabels, toGalleryItem } from "@/lib/gallery-items";
 
@@ -45,24 +45,26 @@ describe("Gallery", () => {
     const real = screen.getAllByRole("link", { name: /^Ahmed & Abeer/ })[0];
     expect(real).toHaveAttribute("href", "https://ahmedalaa8.github.io/Cartoon_v1/?games=1#rsvp");
     expect(real).toHaveAttribute("target", "_blank");
+    // One card for the real couple, never a duplicate.
+    expect(screen.getAllByRole("heading", { name: /Ahmed & Abeer/ })).toHaveLength(1);
   });
 
   it("shows the default design first, with its own badge and a live demo", () => {
     setup();
     const first = cards()[0];
-    expect(first).toHaveTextContent("Yousef & Maryam");
+    expect(first).toHaveTextContent("Soft Romantic");
     expect(first).toHaveTextContent(en.labels.defaultDesign);
     expect(first).toHaveTextContent("Arabic / English");
-    expect(first.querySelector('a[href="/en/invitations/yousef-maryam"]')).not.toBeNull();
+    expect(first.querySelector('a[href="/en/invitations/rayan-lama"]')).not.toBeNull();
   });
 
   it("filters by chip and reflects the state in the URL", async () => {
     const user = setup();
     await user.click(screen.getByRole("button", { name: en.gallery.filters.en }));
     expect(screen.getByRole("button", { name: en.gallery.filters.en })).toHaveAttribute("aria-pressed", "true");
-    expect(cards()).toHaveLength(4); // the three English designs + the bilingual default design
+    expect(cards()).toHaveLength(5); // the three English designs + the two bilingual template designs
     expect(window.location.search).toBe("?filter=en");
-    expect(screen.getByRole("status")).toHaveTextContent("4 designs");
+    expect(screen.getByRole("status")).toHaveTextContent("5 designs");
   });
 
   it("searches and shows a helpful empty state with a reset", async () => {

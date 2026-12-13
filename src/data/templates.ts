@@ -53,10 +53,12 @@ export const invitationTemplates: InvitationTemplate[] = [
     kind: "template",
     title: { ar: "البطاقة الكلاسيكية", en: "Classic card" },
     description: {
-      ar: "موقع دعوة بألوان البطاقة المطبوعة نفسها، مثل تصميم الختم الشمعي.",
-      en: "An invitation website in the colours of its own printed card, such as the Wax Seal design.",
+      ar: "موقع دعوة بألوان البطاقة المطبوعة نفسها، مثل الكتان البيج والزنابق العاجية البارزة أو الختم الشمعي.",
+      en: "An invitation website in the colours of its own printed card, such as beige linen with raised lilies, or the Wax Seal.",
     },
-    showcase: "yousef-maryam-wax-seal",
+    // Previewed through Mahmoud & Sara: the Wax Seal card prints the Yousef & Maryam names,
+    // which the homepage shows only once, with the real work.
+    showcase: "mahmoud-sara",
   },
 ];
 

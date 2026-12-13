@@ -116,22 +116,37 @@ test.describe("Ahmed & Abeer — real published invitation", () => {
     ]);
     await popup.waitForURL(/ahmedalaa8\.github\.io\/Cartoon_v1\/\?games=1#rsvp$/, { waitUntil: "commit" });
     await popup.close();
-    for (const slug of ["yousef-maryam", "yousef-maryam-wax-seal", "adam-sarah", "omar-lina"]) {
-      await expect(main.locator(`a[href="/en/invitations/${slug}"]`)).toHaveText(/Preview demo/);
+    for (const path of [
+      "/invitations/rayan-lama",
+      "/demo/yousef-maryam",
+      "/invitations/yousef-maryam-wax-seal",
+      "/invitations/adam-sarah",
+      "/invitations/omar-lina",
+    ]) {
+      await expect(main.locator(`a[href="/en${path}"]`)).toHaveText(/Preview demo/);
     }
+    // One gallery card for the real couple.
+    await expect(main.getByRole("heading", { name: /Ahmed & Abeer/ })).toHaveCount(1);
   });
 
   test("the header's sample invitation is a demo, not a real customer", async ({ page }) => {
     await page.goto("/en");
     await page.getByRole("link", { name: "Sample invitation" }).first().click();
-    await expect(page).toHaveURL(/\/en\/invitations\/yousef-maryam$/);
+    await expect(page).toHaveURL(/\/en\/invitations\/rayan-lama$/);
   });
 });
 
 test.describe("invitation demo", () => {
-  for (const slug of ["yousef-maryam", "khaled-layla", "yousef-maryam-wax-seal", "adam-sarah", "omar-lina"]) {
-    test(`${slug} demo never shows Ahmed & Abeer's real details`, async ({ page }) => {
-      await page.goto(`/en/invitations/${slug}`);
+  for (const path of [
+    "/invitations/rayan-lama",
+    "/demo/yousef-maryam",
+    "/invitations/khaled-layla",
+    "/invitations/yousef-maryam-wax-seal",
+    "/invitations/adam-sarah",
+    "/invitations/omar-lina",
+  ]) {
+    test(`${path} demo never shows Ahmed & Abeer's real details`, async ({ page }) => {
+      await page.goto(`/en${path}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const text = await page.locator("main").innerText();
       for (const real of ["Eventa", "عبير", "Abeer", "Cartoon_v1"]) expect(text).not.toContain(real);
@@ -160,23 +175,60 @@ test.describe("invitation demo", () => {
   });
 });
 
-test.describe("default design (Garden Arch)", () => {
-  test("is first in the gallery and opens the approved design", async ({ page }) => {
+test.describe("default design (Soft Romantic)", () => {
+  test("is first in the gallery and opens its demo", async ({ page }) => {
     await page.goto("/ar/designs");
     const first = page.getByRole("article").first();
     await expect(first).toContainText("التصميم الافتراضي");
+    await expect(first).toContainText("الرومانسية الناعمة");
     await first.getByRole("link", { name: /معاينة/ }).click();
-    await expect(page).toHaveURL(/\/ar\/invitations\/yousef-maryam$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("يوسف و مريم");
+    await expect(page).toHaveURL(/\/ar\/invitations\/rayan-lama$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ريان و لمى");
   });
 
-  test("Arabic is RTL and English is LTR, with the same design", async ({ page }) => {
-    await page.goto("/ar/invitations/yousef-maryam");
+  test("works in Arabic RTL and English LTR: countdown, navigation, venue and RSVP", async ({ page }) => {
+    await page.goto("/ar/invitations/rayan-lama");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByRole("timer")).toBeVisible();
+    await expect(page.getByRole("timer")).toContainText(/\d\d/);
+    await page.getByRole("navigation").getByRole("link", { name: "المكان" }).click();
+    await expect(page.getByRole("heading", { name: "مكان الحفل" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "عرض الموقع على الخريطة" })).toHaveAttribute(
+      "href",
+      /google\.com\/maps/,
+    );
+
+    await page.goto("/en/invitations/rayan-lama");
+    await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rayan & Lama");
+    const rsvp = page.locator("#rsvp");
+    await rsvp.getByRole("button", { name: "Send RSVP" }).click();
+    await expect(rsvp.getByText("Please enter your full name")).toBeVisible();
+    await rsvp.getByLabel(/Full name/).fill("Test Guest");
+    await rsvp.getByText("Joyfully attending").click();
+    await rsvp.getByRole("button", { name: "Send RSVP" }).click();
+    await expect(rsvp.getByText("Your sample reply is recorded")).toBeVisible();
+  });
+
+  test("its mobile menu opens, navigates and closes", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/ar/invitations/rayan-lama");
+    await page.getByRole("button", { name: "فتح القائمة" }).click();
+    await page.locator("#sr-menu").getByRole("link", { name: "تفاصيل الزفاف" }).click();
+    await expect(page.locator("#sr-menu")).toBeHidden();
+    await expect(page.getByRole("heading", { name: "تفاصيل الحفل" })).toBeInViewport();
+  });
+});
+
+test.describe("approved design (Garden Arch)", () => {
+  test("Arabic is RTL and English is LTR, with the same design", async ({ page }) => {
+    await page.goto("/ar/demo/yousef-maryam");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("يوسف و مريم");
     await expect(page.getByRole("timer")).toBeVisible();
     await expect(page.getByRole("heading", { name: "تأكيد الحضور" })).toBeVisible();
 
-    await page.goto("/en/invitations/yousef-maryam");
+    await page.goto("/en/demo/yousef-maryam");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Yousef & Maryam");
     await expect(page.getByRole("timer")).toBeVisible();
@@ -191,21 +243,68 @@ test.describe("default design (Garden Arch)", () => {
     expect(await page.locator("main").innerText()).not.toContain("Yousef");
   });
 
-  test("the former demo address redirects permanently, without a loop", async ({ request }) => {
+  test("lives at /demo/yousef-maryam; the older address redirects there permanently", async ({ request }) => {
     for (const locale of ["ar", "en"]) {
-      const response = await request.get(`/${locale}/demo/yousef-maryam`, { maxRedirects: 0 });
+      const response = await request.get(`/${locale}/invitations/yousef-maryam`, { maxRedirects: 0 });
       expect(response.status()).toBe(308);
-      expect(response.headers().location).toBe(`/${locale}/invitations/yousef-maryam`);
-      const target = await request.get(`/${locale}/invitations/yousef-maryam`, { maxRedirects: 0 });
+      expect(response.headers().location).toBe(`/${locale}/demo/yousef-maryam`);
+      const target = await request.get(`/${locale}/demo/yousef-maryam`, { maxRedirects: 0 });
       expect(target.status()).toBe(200);
     }
   });
+});
 
-  test("the homepage leads with the default design", async ({ page }) => {
+test.describe("homepage", () => {
+  test("hero calls to action lead to the approved design and the designs gallery", async ({ page }) => {
+    await page.goto("/ar");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("دعوتك تبدأ");
+    for (const service of ["دعوات QR", "إدارة الحضور", "تقارير Excel", "تقارير PDF"]) {
+      await expect(page.getByText(service).first()).toBeVisible();
+    }
+    await page.getByRole("link", { name: "شاهد الدعوة التفاعلية" }).click();
+    await expect(page).toHaveURL(/\/ar\/demo\/yousef-maryam$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("يوسف و مريم");
+    await page.goBack();
+    await page.getByRole("link", { name: "استكشف التصميمات" }).first().click();
+    await expect(page).toHaveURL(/\/ar\/designs$/);
+  });
+
+  test("shows each real project exactly once, apart from the demo templates", async ({ page }) => {
+    await page.goto("/ar");
+    const real = page.locator("section", { has: page.getByRole("heading", { name: "من أعمالنا الحقيقية" }) });
+    const demos = page.locator("section", { has: page.getByRole("heading", { name: "اكتشف تصميماتنا" }) });
+    const main = page.locator("main");
+
+    // Ahmed & Abeer: once on the whole page, as a real invitation opening the published URL.
+    await expect(main.getByRole("heading", { name: "أحمد وعبير" })).toHaveCount(1);
+    await expect(real.getByText("دعوة حقيقية")).toBeVisible();
+    await expect(real.getByRole("link", { name: /افتح الدعوة/ })).toHaveAttribute("href", ORIGINAL);
+    await expect(main.locator('a[href*="Cartoon_v1"]')).toHaveCount(1);
+    await expect(main.locator('a[href*="ahmed-abeer"]')).toHaveCount(0);
+
+    // Yousef & Maryam: once, as the approved design.
+    await expect(main.getByRole("heading", { name: "يوسف ومريم" })).toHaveCount(1);
+    await expect(real.getByText("تصميم معتمد")).toBeVisible();
+    await expect(real.getByRole("link", { name: /استكشف الدعوة/ })).toHaveAttribute("href", "/ar/demo/yousef-maryam");
+
+    // Demo templates: Soft Romantic first and default; nothing real in this section.
+    const first = demos.getByRole("article").first();
+    await expect(first).toContainText("الرومانسية الناعمة");
+    await expect(first).toContainText("التصميم الافتراضي");
+    await expect(demos.getByRole("article")).toHaveCount(3);
+    expect(await demos.innerText()).not.toMatch(/عبير|يوسف/);
+    await first.getByRole("link", { name: /معاينة التصميم/ }).click();
+    await expect(page).toHaveURL(/\/ar\/invitations\/rayan-lama$/);
+  });
+
+  test("the real invitation card opens the original website, RSVP anchor included", async ({ page }) => {
     await page.goto("/en");
-    await expect(page.getByRole("heading", { name: "Selected designs" })).toBeVisible();
-    await page.getByRole("link", { name: "View the interactive invitation" }).click();
-    await expect(page).toHaveURL(/\/en\/demo\/yousef-maryam$/);
+    const [popup] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.getByRole("link", { name: /Open the invitation/ }).click({ noWaitAfter: true }),
+    ]);
+    await popup.waitForURL(/ahmedalaa8\.github\.io\/Cartoon_v1\/\?games=1#rsvp$/, { waitUntil: "commit" });
+    await popup.close();
   });
 });
 

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const designSlugs = [
+  "rayan-lama",
   "yousef-maryam",
   "ahmed-abeer",
   "ahmed-abeer-luxury",
@@ -33,6 +34,8 @@ const routes = (["ar", "en"] as const).flatMap((l) => [
   `/${l}/passes`,
   ...designSlugs.map((s) => `/${l}/designs/${s}`),
   ...invitationSlugs.map((s) => `/${l}/invitations/${s}`),
+  // The approved design's own address (its /invitations/ address redirects here).
+  `/${l}/demo/yousef-maryam`,
   ...passSlugs.map((s) => `/${l}/passes/${s}`),
 ]);
 
@@ -69,9 +72,12 @@ test("serves sitemap and robots", async ({ request }) => {
   expect(xml).toContain("/en/designs/ahmed-abeer");
   expect(xml).toContain('hreflang="ar"');
   expect(xml).toContain("/ar/invitations/omar-nada");
-  expect(xml).toContain("/en/invitations/yousef-maryam");
+  expect(xml).toContain("/en/demo/yousef-maryam");
+  expect(xml).not.toMatch(/\/invitations\/yousef-maryam</);
+  expect(xml).toContain("/ar/invitations/rayan-lama");
   expect(xml).toContain("/ar/invitations/khaled-layla");
-  expect(xml).not.toContain("/demo/yousef-maryam");
+  // Each real invitation once: the second artwork's page is not listed.
+  expect(xml).not.toContain("/designs/ahmed-abeer-luxury");
   expect(xml).toContain("/en/passes/burgundy-monogram-pass");
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toContain("Sitemap:");

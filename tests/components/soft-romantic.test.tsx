@@ -19,7 +19,14 @@ vi.mock("next/image", () => ({
     ...props
   }: ImgHTMLAttributes<HTMLImageElement> & Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- test stand-in for next/image
-    <img {...props} data-fill={String(!!fill)} data-preload={String(!!preload)} />
+    <img
+      {...props}
+      data-fill={String(!!fill)}
+      data-preload={String(!!preload)}
+      data-placeholder={String(placeholder)}
+      data-blur={String(!!blurDataURL)}
+      data-priority={String(fetchPriority)}
+    />
   ),
 }));
 

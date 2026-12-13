@@ -220,7 +220,7 @@ describe("GardenArchSite — one template, any couple, both languages", () => {
 });
 
 describe("new invitations", () => {
-  it("start on the Garden Arch template with its defaults", () => {
+  it("start on the default (Soft Romantic) template with its defaults", () => {
     const fresh = createInvitation({
       slug: "test-couple",
       couple: { ar: { first: "سالم", second: "هند" }, en: { first: "Salem", second: "Hind" } },
@@ -228,11 +228,16 @@ describe("new invitations", () => {
       venue: { name: { ar: "قاعة", en: "Hall" }, city: { ar: "جدة", en: "Jeddah" }, mapUrl: "https://example.com" },
     });
     expect(fresh).toMatchObject({
-      template: "garden-arch",
+      template: "soft-romantic",
       status: "sample",
       languages: ["ar", "en"],
       countdown: { enabled: true },
       rsvp: { enabled: true },
     });
+  });
+
+  it("never move the approved design off its Garden Arch template", () => {
+    expect(yousefMaryam.template).toBe("garden-arch");
+    expect(khaledLayla.template).toBe("garden-arch");
   });
 });

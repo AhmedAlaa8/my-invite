@@ -9,9 +9,11 @@ import {
   getSampleDemo,
   invitations,
   invitationWebsiteSlugs,
+  listedDesigns,
 } from "@/data/designs";
 import { gardenArchInvitations } from "@/data/garden-arch-invitations";
-import { DEFAULT_TEMPLATE_ID, getDefaultTemplate } from "@/data/templates";
+import { templateInvitations } from "@/data/template-invitations";
+import { DEFAULT_TEMPLATE_ID, createInvitation, getDefaultTemplate, invitationTemplates } from "@/data/templates";
 import { AHMED_ABEER_ORIGINAL_URL, isPublishedInvitation } from "@/data/published-invitations";
 import { toGalleryItem } from "@/lib/gallery-items";
 import { qrSvgPath } from "@/lib/qr";
@@ -49,29 +51,48 @@ describe("Ahmed & Abeer — real published invitation", () => {
     expect(getInvitationWebsite(slug)).toBeUndefined();
   });
 
+  it("is classified as published, never as a demo or template", () => {
+    for (const slug of ["ahmed-abeer", "ahmed-abeer-luxury"]) {
+      expect(getDesign(slug)).toMatchObject({ type: "invitation", kind: "published" });
+    }
+    // The explicit kind and the published-URL registry always agree.
+    for (const d of invitations) expect(d.kind === "published", d.slug).toBe(isPublishedInvitation(d.slug));
+    for (const t of invitationTemplates) expect(t.showcase).not.toMatch(/ahmed-abeer/);
+  });
+
+  it("is listed exactly once: the canonical record, with the second artwork as an unlisted variant", () => {
+    const listed = listedDesigns.filter((d) => JSON.stringify(d.title).includes("عبير"));
+    expect(listed.map((d) => d.slug)).toEqual(["ahmed-abeer"]);
+    expect(getDesign("ahmed-abeer-luxury")).toMatchObject({ variantOf: "ahmed-abeer" });
+    // The variant is kept (its verified QR artwork and its page), not deleted.
+    expect(getDesign("ahmed-abeer-luxury")?.images.qr).toBeDefined();
+  });
+
   it("is not a template or the default design", () => {
     expect(getDefaultDesign().slug).not.toMatch(/ahmed-abeer/);
     for (const slug of ["ahmed-abeer", "ahmed-abeer-luxury"]) {
       expect(getDesign(slug)?.type === "invitation" && getDesign(slug)).toMatchObject({
         event: { status: "confirmed" },
       });
-      expect(gardenArchInvitations.map((i) => i.slug)).not.toContain(slug);
+      expect(templateInvitations.map((i) => i.slug)).not.toContain(slug);
     }
   });
 });
 
 describe("demo invitations", () => {
   it.each([
-    ["yousef-maryam", "ar"],
-    ["yousef-maryam-wax-seal", "ar"],
-    ["adam-sarah", "en"],
-    ["omar-lina", "en"],
-  ] as const)("%s opens its own %s demo", (slug, language) => {
+    ["rayan-lama", "ar", "/invitations/rayan-lama"],
+    ["yousef-maryam", "ar", "/demo/yousef-maryam"],
+    ["yousef-maryam-wax-seal", "ar", "/invitations/yousef-maryam-wax-seal"],
+    ["adam-sarah", "en", "/invitations/adam-sarah"],
+    ["omar-lina", "en", "/invitations/omar-lina"],
+  ] as const)("%s opens its own %s demo at %s", (slug, language, path) => {
     const design = getDesign(slug)!;
     expect(design.language).toBe(language);
     expect(isPublishedInvitation(slug)).toBe(false);
+    expect(design.type === "invitation" && design.kind).toBe("demo");
     for (const locale of ["ar", "en"] as const) {
-      const href = `/${locale}/invitations/${slug}`;
+      const href = `/${locale}${path}`;
       expect(designDestination(locale, design)).toEqual({ kind: "demo", href, external: false });
       const card = toGalleryItem(design, locale);
       expect(card.status).toBe("demo");
@@ -91,25 +112,45 @@ describe("demo invitations", () => {
   });
 
   it("links 'sample invitation' to the default design, not a real customer", () => {
-    expect(getSampleDemo().slug).toBe("yousef-maryam");
+    expect(getSampleDemo().slug).toBe("rayan-lama");
     expect(isPublishedInvitation(getSampleDemo().slug)).toBe(false);
   });
 });
 
-describe("Garden Arch template invitations", () => {
-  it("is the default template, showcased by the default design", () => {
-    expect(DEFAULT_TEMPLATE_ID).toBe("garden-arch");
+describe("template invitations", () => {
+  it("makes Soft Romantic the default template, showcased by the default design", () => {
+    expect(DEFAULT_TEMPLATE_ID).toBe("soft-romantic");
     expect(getDefaultTemplate().showcase).toBe(getDefaultDesign().slug);
+    expect(getDefaultDesign().website.template).toBe("soft-romantic");
+    expect(invitationTemplates.every((t) => t.kind === "template")).toBe(true);
   });
 
-  it("renders yousef-maryam with the Garden Arch template and the Wax Seal card with its artwork site", () => {
+  it("keeps the approved Yousef & Maryam design on its own Garden Arch template", () => {
+    expect(gardenArchInvitations.map((i) => i.slug)).toContain("yousef-maryam");
+    expect(getDesign("yousef-maryam")).toMatchObject({ website: { template: "garden-arch" } });
+    expect(getDesign("yousef-maryam")).not.toMatchObject({ isDefault: true });
+  });
+
+  it("starts new invitations on Soft Romantic unless another template is chosen", () => {
+    const base = {
+      slug: "new-couple",
+      couple: { ar: { first: "أ", second: "ب" }, en: { first: "A", second: "B" } },
+      event: { date: "2028-01-06", time: "20:00", timeZone: "Asia/Riyadh" },
+      venue: { name: { ar: "قاعة", en: "Hall" }, city: { ar: "جدة", en: "Jeddah" }, mapUrl: "https://example.com" },
+    };
+    expect(createInvitation(base).template).toBe("soft-romantic");
+    expect(createInvitation({ ...base, template: "garden-arch" }).template).toBe("garden-arch");
+  });
+
+  it("renders each invitation with its own template, and the Wax Seal card with its artwork site", () => {
+    expect(getInvitationWebsite("rayan-lama")).toMatchObject({ kind: "soft-romantic" });
     expect(getInvitationWebsite("yousef-maryam")).toMatchObject({ kind: "garden-arch" });
     expect(getInvitationWebsite("yousef-maryam-wax-seal")).toMatchObject({ kind: "artwork" });
     expect(getInvitationWebsite("khaled-layla")).toMatchObject({ kind: "garden-arch" });
-    expect(invitationWebsiteSlugs).toEqual(expect.arrayContaining(["yousef-maryam", "khaled-layla"]));
+    expect(invitationWebsiteSlugs).toEqual(expect.arrayContaining(["rayan-lama", "yousef-maryam", "khaled-layla"]));
   });
 
-  it.each(gardenArchInvitations.map((i) => [i.slug, i] as const))("%s is a well-formed sample", (slug, invitation) => {
+  it.each(templateInvitations.map((i) => [i.slug, i] as const))("%s is a well-formed sample", (slug, invitation) => {
     expect(isPublishedInvitation(slug)).toBe(false);
     expect(invitation.languages.length).toBeGreaterThan(0);
     for (const locale of invitation.languages) {

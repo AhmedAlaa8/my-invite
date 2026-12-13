@@ -65,11 +65,11 @@ describe("design catalog", () => {
     }
   });
 
-  it("puts the approved Yousef & Maryam design first, as the default", () => {
-    expect(getDefaultDesign().slug).toBe("yousef-maryam");
-    expect(getDefaultDesign().website.template).toBe("garden-arch");
-    expect(getFeaturedDesign().slug).toBe("yousef-maryam");
-    expect(designs[0].slug).toBe("yousef-maryam");
+  it("puts the Soft Romantic demo first, as the default", () => {
+    expect(getDefaultDesign().slug).toBe("rayan-lama");
+    expect(getDefaultDesign().website.template).toBe("soft-romantic");
+    expect(getFeaturedDesign().slug).toBe("rayan-lama");
+    expect(designs[0].slug).toBe("rayan-lama");
     expect(invitations.filter((d) => d.isDefault)).toHaveLength(1);
   });
 
@@ -81,9 +81,13 @@ describe("design catalog", () => {
     expect(waxSeal?.website).toBeUndefined();
   });
 
-  it("still features Ahmed & Abeer, right after the default", () => {
+  it("still features the approved design and Ahmed & Abeer, right after the default", () => {
     expect(getDesign("ahmed-abeer")?.featured).toBe(true);
-    expect(designs[1].slug).toBe("ahmed-abeer");
+    expect(designs.slice(1, 3).map((d) => d.slug)).toEqual(["yousef-maryam", "ahmed-abeer"]);
+  });
+
+  it("states every invitation's kind explicitly", () => {
+    for (const d of invitations) expect(["published", "demo"], d.slug).toContain(d.kind);
   });
 
   it("keeps both English concepts as separate designs", () => {

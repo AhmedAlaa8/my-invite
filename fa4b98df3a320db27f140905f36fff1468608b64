@@ -1,0 +1,335 @@
+@import "tailwindcss";
+
+/*
+ * My Invite — deep navy & black portfolio tokens, with gold as the only accent.
+ * Header, hero and footer use .theme-dark (near-black). Microsites do not use these:
+ * each inherits its artwork's palette (--inv-*).
+ * Contrast on --color-bg: ink 15:1, muted 7.5:1, gold 8.8:1.
+ */
+@theme {
+  --color-bg: #0a1020;
+  --color-bg-soft: #0e1528;
+  --color-surface: #121b31;
+  --color-surface-2: #18233d;
+  --color-line: #24304b;
+  --color-ink: #eef1f7;
+  --color-muted: #a9b3c6;
+  --color-gold: #d6b373;
+  --color-gold-bright: #e9cf9a;
+  --color-gold-deep: #9a7a3e;
+
+  /* Brand colours from the art direction (used for accents and product panels). */
+  --color-espresso: #211a17;
+  --color-ivory: #faf7f1;
+  --color-emerald: #173f35;
+  --color-burgundy: #541c2a;
+
+  /* Overridden per language below; utilities read these at runtime. */
+  --font-sans: var(--font-inter), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), var(--font-amiri), ui-serif, Georgia, serif;
+  --font-script: var(--font-pinyon), var(--font-cormorant), cursive;
+  --font-arabic-display: var(--font-amiri), var(--font-plex-arabic), serif;
+
+  --text-display-sm: clamp(2.1rem, 1.5rem + 2.6vw, 3rem);
+  --text-display-sm--line-height: 1.1;
+  --text-display: clamp(2.7rem, 1.7rem + 4.4vw, 5rem);
+  --text-display--line-height: 1.02;
+
+  --radius-card: 1.5rem;
+  --shadow-lift: 0 26px 60px -26px rgb(0 0 0 / 0.75), 0 0 0 1px rgb(255 255 255 / 0.03);
+  --shadow-glow: 0 0 0 1px rgb(214 179 115 / 0.35), 0 26px 60px -30px rgb(214 179 115 / 0.35);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade: fade 1.2s ease-out both;
+  /* Hero entrances. `rise` fades text up; `settle` is transform-only, so the phone image is never hidden. */
+  --animate-rise: rise 0.8s var(--ease-out-soft) both;
+  --animate-settle: settle 1.1s var(--ease-out-soft) both;
+
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes settle {
+    from {
+      transform: translateY(24px) scale(0.97);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+:lang(ar) {
+  --font-sans: var(--font-plex-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-amiri), var(--font-cormorant), serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  :lang(ar) body,
+  body:lang(ar) {
+    line-height: 1.7;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-bright);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Motion is decorative: switch it all off for people who ask for less. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 82rem;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+  :lang(ar) .eyebrow {
+    letter-spacing: 0;
+    font-size: 0.9rem;
+  }
+
+  /* Dark sections (header, hero, footer): the same tokens, re-tinted for espresso. */
+  .theme-dark {
+    --color-bg: #05070d;
+    --color-bg-soft: #080b14;
+    --color-surface: #0f1424;
+    --color-surface-2: #151c30;
+    --color-line: #1e2740;
+    color: var(--color-ink);
+    color-scheme: dark;
+  }
+
+  /* Champagne-gold text for display words (bright on dark sections, deep on cream). */
+  .text-gilded {
+    background: linear-gradient(100deg, #c9a86a 0%, #f1dcab 38%, #c9a86a 62%, #f6e6c0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .theme-dark .text-gilded {
+    background: linear-gradient(100deg, #b8924f 0%, #f1dcab 38%, #c9a86a 62%, #f6e6c0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* A thin gold rule with a diamond in the middle — the brand ornament. */
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-gold);
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(to right, transparent, currentColor);
+  }
+  .ornament::after {
+    background: linear-gradient(to right, currentColor, transparent);
+  }
+
+  /* Soft champagne glow behind key compositions. */
+  .glow {
+    background:
+      radial-gradient(40rem 26rem at 50% 30%, rgb(214 179 115 / 0.12), transparent 70%),
+      radial-gradient(30rem 20rem at 80% 90%, rgb(40 70 140 / 0.25), transparent 70%);
+  }
+}
+
+/* ───────────────────────── Realistic phone (iPhone-class, 393×852 screen) ───────────────────────── */
+.phone {
+  container-type: inline-size;
+  position: relative;
+}
+.phone-body {
+  position: relative;
+  padding: 3.4cqi;
+  border-radius: 16.5cqi;
+  background: linear-gradient(140deg, #57514b 0%, #2a2623 22%, #171412 50%, #3f3a35 78%, #221f1c 100%);
+  box-shadow:
+    inset 0 0 0 0.45cqi rgb(255 255 255 / 0.18),
+    inset 0 0 0 1.2cqi #0b0a09,
+    0 50px 100px -30px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(0 0 0 / 0.6);
+}
+.phone-screen {
+  position: relative;
+  aspect-ratio: 393 / 852;
+  border-radius: 13cqi;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+.phone-island {
+  position: absolute;
+  top: 2.6cqi;
+  left: 50%;
+  z-index: 20;
+  width: 31cqi;
+  height: 9cqi;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #000;
+}
+.phone-button {
+  position: absolute;
+  width: 1.1cqi;
+  border-radius: 1cqi;
+  background: linear-gradient(90deg, #2a2623, #5a544e);
+}
+
+/* ───────────────────────── Collection marquee ───────────────────────── */
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 70s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+[dir="rtl"] .marquee-track {
+  animation-name: marquee-rtl;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+/*
+ * Scroll-driven reveal for microsite sections — pure CSS, no JS. Transform only: content is
+ * never translucent, so text keeps full contrast even when it rests near the viewport edge.
+ */
+@keyframes slide-in {
+  from {
+    transform: translateY(28px);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: slide-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+}
+
+/* QR crops are tiny bitmaps: keep module edges crisp when scaled. */
+.qr-crisp {
+  image-rendering: pixelated;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Yousef & Maryam demo invitation: an ivory design — keep browsers' forced dark modes off it. */
+html:has([data-light-only]) {
+  color-scheme: light only;
+}
+
+@keyframes ym-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.72;
+  }
+}

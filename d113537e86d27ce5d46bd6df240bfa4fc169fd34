@@ -1,0 +1,57 @@
+{
+  "name": "my-invite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "My Invite — premium digital wedding invitations and personal entry passes.",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "assets": "node scripts/prepare-assets.mjs",
+    "verify:qr": "node scripts/prepare-assets.mjs --verify-only",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "capture:phone": "node scripts/capture-phone-screen.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.91.0",
+    "next": "16.5.1",
+    "qrcode-generator": "1.4.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.10.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "jsdom": "^26.1.0",
+    "jsqr": "^1.4.0",
+    "lighthouse": "^12.8.2",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,8 @@
+# Public origin used for canonical URLs, Open Graph, sitemap.xml and robots.txt.
+NEXT_PUBLIC_SITE_URL=https://www.example.com
+
+# Optional RSVP delivery webhook. When unset, the RSVP form still validates,
+# but clearly tells the visitor that nothing was sent (demo mode).
+RSVP_WEBHOOK_URL=
+# Optional bearer token sent as `Authorization: Bearer <secret>` to the webhook.
+WEBHOOK_SECRET=

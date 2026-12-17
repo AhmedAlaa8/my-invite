@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { POST as rsvpPOST } from "@/app/api/rsvp/route";
 import { submitRsvp } from "@/lib/server/submissions";
 
 const rsvp = { designSlug: "ahmed-abeer", name: "Sara", attendance: "attending", guests: 2 };
@@ -48,30 +47,5 @@ describe("submitRsvp", () => {
     vi.stubGlobal("fetch", fetchMock);
     await expect(submitRsvp({ ...rsvp, website: "spam" })).resolves.toMatchObject({ status: expect.any(String) });
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-});
-
-describe("route handlers", () => {
-  const post = (body: string, type = "application/json") =>
-    new Request("http://localhost/api/rsvp", { method: "POST", headers: { "content-type": type }, body });
-
-  it("returns 422 with field errors for invalid RSVPs", async () => {
-    const res = await rsvpPOST(post(JSON.stringify({ ...rsvp, name: "" })));
-    expect(res.status).toBe(422);
-    expect(await res.json()).toMatchObject({ status: "invalid", errors: { name: "name_required" } });
-  });
-
-  it("rejects non-JSON and malformed bodies", async () => {
-    expect((await rsvpPOST(post("name=x", "application/x-www-form-urlencoded"))).status).toBe(415);
-    expect((await rsvpPOST(post("{not json"))).status).toBe(400);
-    expect((await rsvpPOST(post("x".repeat(20_000)))).status).toBe(413);
-  });
-
-  it("answers 200 demo for a valid RSVP without a webhook", async () => {
-    vi.stubEnv("RSVP_WEBHOOK_URL", "");
-    const res = await rsvpPOST(post(JSON.stringify(rsvp)));
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: "demo" });
-    expect(res.headers.get("cache-control")).toBe("no-store");
   });
 });

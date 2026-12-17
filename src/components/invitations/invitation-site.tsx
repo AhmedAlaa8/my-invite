@@ -361,7 +361,7 @@ export function InvitationSite({
         </p>
         <p className="mt-2 text-sm text-(--inv-on-deep)/80">{t.thanks}</p>
         <p className="mt-8 text-[0.65rem] tracking-[0.35em] text-(--inv-on-deep)/60 uppercase" dir="ltr">
-          My Invite
+          Daawati
         </p>
       </footer>
     </div>

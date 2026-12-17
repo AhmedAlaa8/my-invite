@@ -6,8 +6,8 @@ import { fontVariables } from "@/lib/fonts";
 import { siteUrl } from "@/lib/metadata";
 import "@/styles/globals.css";
 
-/** Every page in this app is fully prerendered; the build fails if one stops being static. */
-export const ensureStatic = "navigation";
+/** No params outside `generateStaticParams`: the static export has no server to render them on demand. */
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -19,9 +19,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const dict = getDictionary(locale);
   return {
     metadataBase: siteUrl,
-    title: { default: dict.meta.homeTitle, template: "%s · My Invite" },
+    title: { default: dict.meta.homeTitle, template: `%s · ${dict.meta.siteName}` },
     description: dict.meta.homeDescription,
-    applicationName: "My Invite",
+    applicationName: dict.meta.siteName,
     formatDetection: { telephone: false, address: false, email: false },
     // The site is designed dark and microsites carry their artwork's palette; stop Dark Reader re-painting them.
     other: { "darkreader-lock": "" },

@@ -4,6 +4,7 @@ import { Languages } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { switchLocalePath } from "@/i18n/config";
+import { basePath, withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/types";
 
@@ -30,12 +31,14 @@ export function LanguageSwitcher({
       aria-label={ariaLabel}
       prefetch={false}
       onClick={(event) => {
-        document.cookie = `locale=${target}; path=/; max-age=31536000; samesite=lax`;
+        document.cookie = `locale=${target}; path=${basePath || "/"}; max-age=31536000; samesite=lax`;
         // Carry the gallery's filters across languages.
         const search = window.location.search;
         if (search) {
           event.preventDefault();
-          window.location.assign(switchLocalePath(pathname, target) + search);
+          // A full-page load bypasses next/link, so add the base path and the export's trailing slash here.
+          const path = withBasePath(switchLocalePath(pathname, target));
+          window.location.assign((path.endsWith("/") ? path : `${path}/`) + search);
         }
       }}
       className={cn(

@@ -3,7 +3,7 @@
 import { Check, Loader2, Send, UserRound, X } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { FormResult } from "@/components/forms/form-result";
-import { focusFirstError, postForm } from "@/components/forms/submit";
+import { focusFirstError } from "@/components/forms/submit";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { cn } from "@/lib/utils";
 import { fieldErrors, rsvpSchema, type FormErrorKey } from "@/lib/validation";
@@ -41,7 +41,7 @@ export function RsvpForm({ designSlug, labels }: { designSlug: string; labels: R
   const { rsvp: t, form } = labels;
   const err = (f: string) => (errors[f] ? form.errors[errors[f]] : undefined);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
     const body = { ...data, designSlug, attendance, guests: attendance === "attending" ? data.guests : undefined };
@@ -55,27 +55,11 @@ export function RsvpForm({ designSlug, labels }: { designSlug: string; labels: R
       return;
     }
 
+    // The site is a static export with no RSVP backend: a valid response is never sent anywhere,
+    // and the visitor is told so plainly (demo mode).
     setErrors({});
     setFormError("");
-    setStatus("submitting");
-    const result = await postForm("/api/rsvp", body);
-    switch (result.status) {
-      case "demo":
-      case "delivered":
-        setStatus(result.status);
-        return;
-      case "invalid":
-        setErrors(result.errors);
-        setFormError(result.errors.form ? form.errors[result.errors.form] : form.fixErrors);
-        focusFirstError(formRef.current, result.errors);
-        break;
-      case "network":
-        setFormError(form.networkError);
-        break;
-      default:
-        setFormError(form.serverError);
-    }
-    setStatus("idle");
+    setStatus("demo");
   }
 
   if (status === "demo" || status === "delivered") {

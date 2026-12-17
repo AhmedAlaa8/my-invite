@@ -2,7 +2,9 @@
  * Artwork of the Garden Arch template, cut from the owner's approved reference design by
  * scripts/prepare-garden-arch-assets.mjs. Everything else in the template is drawn in HTML/CSS.
  */
-const BASE = "/images/templates/garden-arch";
+import { withBasePath } from "@/lib/base-path";
+
+const BASE = withBasePath("/images/templates/garden-arch");
 
 export const GARDEN_ARCH_ASSETS = {
   gardenLeft: `${BASE}/garden-left.webp`,

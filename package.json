@@ -2,7 +2,7 @@
   "name": "my-invite",
   "version": "1.0.0",
   "private": true,
-  "description": "My Invite — premium digital wedding invitations and personal entry passes.",
+  "description": "Daawati (دعوتي) — premium digital wedding invitations and personal entry passes.",
   "engines": {
     "node": ">=20.9.0"
   },

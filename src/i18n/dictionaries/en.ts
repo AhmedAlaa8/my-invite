@@ -1,13 +1,13 @@
 const en = {
   meta: {
-    siteName: "My Invite",
+    siteName: "Daawati",
     tagline: "A portfolio of digital wedding invitations & entry passes",
-    homeTitle: "My Invite — Digital Invitation Portfolio",
+    homeTitle: "Daawati — Digital Invitation Portfolio",
     homeDescription:
       "A portfolio of Arabic and English digital wedding invitations and personal entry passes. Open any design as a complete, living invitation website.",
     designsTitle: "The Portfolio",
     designsDescription:
-      "Every My Invite design — Arabic and English wedding invitations and personal entry passes in ivory, gold, blush, emerald and burgundy.",
+      "Every Daawati design — Arabic and English wedding invitations and personal entry passes in ivory, gold, blush, emerald and burgundy.",
     passesTitle: "Personal Entry Passes",
     passesDescription:
       "Personal digital entry passes with the guest's name, event details and a QR code — each matching its wedding invitation.",
@@ -168,7 +168,7 @@ const en = {
     demoLabel: "Portfolio demo",
     demoSample: "Sample details — not a real event",
     demoConfirmed: "Real invitation",
-    back: "My Invite",
+    back: "Daawati",
     backLabel: "Back to the design page",
     scroll: "Scroll to continue",
     countdownTitle: "Counting down to the day",
@@ -308,7 +308,7 @@ const en = {
   footer: {
     tagline: "A portfolio of digital wedding invitations and personal entry passes, in Arabic and English.",
     explore: "Explore",
-    rights: "© {year} My Invite. All rights reserved.",
+    rights: "© {year} Daawati. All rights reserved.",
     demoNote: "Names, dates and venues on sample designs are illustrative.",
   },
   system: {

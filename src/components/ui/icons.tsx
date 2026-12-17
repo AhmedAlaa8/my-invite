@@ -11,7 +11,7 @@ export function BackArrow({ className, ...props }: LucideProps) {
   return <ArrowLeft aria-hidden className={cn("size-4 shrink-0 rtl:-scale-x-100", className)} {...props} />;
 }
 
-/** The My Invite mark: an arch (the invitation) with a small diamond (the ornament). */
+/** The Daawati (دعوتي) mark: an arch (the invitation) with a small diamond (the ornament). */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn("size-8", className)}>

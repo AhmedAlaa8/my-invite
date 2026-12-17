@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { LogoMark } from "@/components/ui/icons";
@@ -12,6 +13,7 @@ import { NavLinks, type NavItem } from "./nav-links";
  * an inert background come from the platform instead of custom code.
  */
 export function MobileNav({
+  brand,
   items,
   cta,
   openLabel,
@@ -20,6 +22,8 @@ export function MobileNav({
   children,
 }: {
   items: NavItem[];
+  /** The site name shown at the top of the open menu. */
+  brand: string;
   cta: { href: string; label: string };
   openLabel: string;
   closeLabel: string;
@@ -66,9 +70,7 @@ export function MobileNav({
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2.5">
               <LogoMark />
-              <span className="font-display text-xl font-semibold" dir="ltr">
-                My Invite
-              </span>
+              <span className="font-display text-xl font-semibold [&:lang(ar)]:font-sans">{brand}</span>
             </span>
             <button
               type="button"
@@ -86,9 +88,9 @@ export function MobileNav({
 
           <div className="space-y-3 border-t border-white/10 pt-5">
             {children}
-            <a href={cta.href} onClick={close} className={cn(buttonStyles({ size: "lg" }), "w-full")}>
+            <Link href={cta.href} onClick={close} className={cn(buttonStyles({ size: "lg" }), "w-full")}>
               {cta.label}
-            </a>
+            </Link>
           </div>
         </div>
       </dialog>

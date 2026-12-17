@@ -1,4 +1,5 @@
 import { imageManifest } from "@/data/image-manifest.generated";
+import { withBasePath } from "@/lib/base-path";
 import type { DesignImages } from "@/types";
 
 /** Image set for a design, read from the generated manifest (fails loudly if missing). */
@@ -8,10 +9,10 @@ export function designImages(slug: string): DesignImages {
     throw new Error(`No artwork in the image manifest for "${slug}". Run \`npm run assets\`.`);
   }
   return {
-    original: { ...entry.original, blurDataURL: entry.blurDataURL },
-    thumbnail: { ...entry.thumbnail, blurDataURL: entry.blurDataURL },
-    og: entry.og,
-    qr: entry.qr ? { src: entry.qr.src, width: entry.qr.width, height: entry.qr.height } : undefined,
+    original: { ...entry.original, src: withBasePath(entry.original.src), blurDataURL: entry.blurDataURL },
+    thumbnail: { ...entry.thumbnail, src: withBasePath(entry.thumbnail.src), blurDataURL: entry.blurDataURL },
+    og: { ...entry.og, src: withBasePath(entry.og.src) },
+    qr: entry.qr ? { src: withBasePath(entry.qr.src), width: entry.qr.width, height: entry.qr.height } : undefined,
   };
 }
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
-import { getSampleDemo } from "@/data/designs";
+import { SAMPLE_INVITATION_URL } from "@/data/published-invitations";
 import { LogoMark } from "@/components/ui/icons";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { routes } from "@/lib/routes";
@@ -18,7 +18,7 @@ export function navItems(locale: Locale, dict: Dictionary): NavItem[] {
       match: routes.designs(locale),
     },
     { href: routes.passes(locale), label: dict.nav.passes, match: routes.passes(locale) },
-    { href: routes.invitation(locale, getSampleDemo().slug), label: dict.nav.sample },
+    { href: SAMPLE_INVITATION_URL, label: dict.nav.sample, external: true },
   ];
 }
 
@@ -29,10 +29,14 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
   return (
     <header className="theme-dark sticky top-0 z-40 border-b border-gold-bright/20 bg-bg/95 backdrop-blur-xl">
       <div className="container-page flex h-16 items-center justify-between gap-4 lg:h-[4.5rem]">
-        <Link href={routes.home(locale)} className="flex items-center gap-2.5 rounded-lg" aria-label="My Invite">
+        <Link
+          href={routes.home(locale)}
+          className="flex items-center gap-2.5 rounded-lg"
+          aria-label={dict.meta.siteName}
+        >
           <LogoMark />
-          <span className="font-display text-[1.4rem] font-semibold tracking-tight text-gold" dir="ltr">
-            My Invite
+          <span className="font-display text-[1.4rem] font-semibold tracking-tight text-gold [&:lang(ar)]:font-sans [&:lang(ar)]:tracking-normal">
+            {dict.meta.siteName}
           </span>
         </Link>
 
@@ -49,6 +53,7 @@ export function SiteHeader({ locale, dict }: { locale: Locale; dict: Dictionary 
             </ButtonLink>
           </div>
           <MobileNav
+            brand={dict.meta.siteName}
             items={items}
             cta={{ href: routes.designs(locale), label: dict.nav.explore }}
             openLabel={dict.nav.openMenu}

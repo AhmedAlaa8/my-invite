@@ -9,6 +9,8 @@ export interface NavItem {
   label: string;
   /** Pathname prefix that marks this item as the current page. */
   match?: string;
+  /** Another website: opens in a new tab. */
+  external?: boolean;
 }
 
 function isCurrent(pathname: string, item: NavItem): boolean {
@@ -37,6 +39,7 @@ export function NavLinks({
             <Link
               href={item.href}
               aria-current={current ? "page" : undefined}
+              {...(item.external && { target: "_blank", rel: "noopener noreferrer" })}
               onClick={onNavigate}
               className={cn(
                 "relative inline-flex items-center rounded-full text-ink/75 transition-colors hover:text-ink",

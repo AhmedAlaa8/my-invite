@@ -11,9 +11,6 @@ function setup(dict = en) {
   return user;
 }
 
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-
 describe("RsvpForm", () => {
   it("shows field errors, focuses the first one and sends nothing", async () => {
     const fetchMock = vi.fn();
@@ -37,8 +34,8 @@ describe("RsvpForm", () => {
     expect(select.querySelectorAll("option")).toHaveLength(10);
   });
 
-  it("says plainly that a demo response was not saved", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ status: "demo" }));
+  it("says plainly that a demo response was not saved, and sends nothing", async () => {
+    const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     const user = setup();
 
@@ -49,21 +46,8 @@ describe("RsvpForm", () => {
     expect(await screen.findByRole("heading", { name: en.rsvp.demoTitle })).toBeInTheDocument();
     expect(screen.getByText(en.rsvp.demoBody)).toBeInTheDocument();
     expect(screen.queryByText(en.rsvp.sentTitle)).not.toBeInTheDocument();
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
-      designSlug: "ahmed-abeer",
-      name: "Sara",
-      attendance: "attending",
-    });
-  });
-
-  it("shows a network error and keeps the form", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("offline")));
-    const user = setup();
-    await user.type(screen.getByLabelText(new RegExp(en.rsvp.name)), "Sara");
-    await user.click(screen.getByLabelText(en.rsvp.notAttending));
-    await user.click(screen.getByRole("button", { name: en.rsvp.submit }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(en.form.networkError);
-    expect(screen.getByRole("button", { name: en.rsvp.submit })).toBeEnabled();
+    // The static site has no RSVP backend.
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("renders in Arabic", async () => {

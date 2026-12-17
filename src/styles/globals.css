@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * My Invite — deep navy & black portfolio tokens, with gold as the only accent.
+ * Daawati (دعوتي) — deep navy & black portfolio tokens, with gold as the only accent.
  * Header, hero and footer use .theme-dark (near-black). Microsites do not use these:
  * each inherits its artwork's palette (--inv-*).
  * Contrast on --color-bg: ink 15:1, muted 7.5:1, gold 8.8:1.

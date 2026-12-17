@@ -14,9 +14,7 @@ export function SiteFooter({ locale, dict, year }: { locale: Locale; dict: Dicti
         <div className="max-w-sm">
           <Link href={routes.home(locale)} className="inline-flex items-center gap-2.5 text-ink">
             <LogoMark />
-            <span className="font-display text-2xl font-semibold" dir="ltr">
-              My Invite
-            </span>
+            <span className="font-display text-2xl font-semibold [&:lang(ar)]:font-sans">{dict.meta.siteName}</span>
           </Link>
           <p className="mt-4 text-sm leading-relaxed">{dict.footer.tagline}</p>
         </div>
@@ -25,7 +23,11 @@ export function SiteFooter({ locale, dict, year }: { locale: Locale; dict: Dicti
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className="rounded transition-colors hover:text-gold">
+                <Link
+                  href={link.href}
+                  {...(link.external && { target: "_blank", rel: "noopener noreferrer" })}
+                  className="rounded transition-colors hover:text-gold"
+                >
                   {link.label}
                 </Link>
               </li>

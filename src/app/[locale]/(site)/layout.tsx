@@ -4,8 +4,8 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
-async function buildYear() {
-  "use cache";
+/** Evaluated once, when the static export is built. */
+function buildYear() {
   return new Date().getFullYear();
 }
 
@@ -26,7 +26,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[lo
       <main id="main" tabIndex={-1} className="outline-none">
         {children}
       </main>
-      <SiteFooter locale={locale} dict={dict} year={await buildYear()} />
+      <SiteFooter locale={locale} dict={dict} year={buildYear()} />
     </>
   );
 }

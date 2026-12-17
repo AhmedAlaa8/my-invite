@@ -8,7 +8,7 @@ import { getDesign, listedDesigns } from "@/data/designs";
 import { DEFAULT_TEMPLATE_ID, invitationTemplates } from "@/data/templates";
 import { isLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { pageMetadata, siteUrl } from "@/lib/metadata";
+import { absoluteUrl, pageMetadata } from "@/lib/metadata";
 import { designImages } from "@/lib/images";
 import { designDestination, routes } from "@/lib/routes";
 import type { Design, Locale } from "@/types";
@@ -86,9 +86,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const organization = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "My Invite",
-    url: new URL(`/${locale}`, siteUrl).toString(),
-    logo: new URL("/icon.svg", siteUrl).toString(),
+    name: dict.meta.siteName,
+    url: absoluteUrl(`/${locale}`),
+    logo: absoluteUrl("/icon.svg"),
     description: dict.meta.homeDescription,
   };
 

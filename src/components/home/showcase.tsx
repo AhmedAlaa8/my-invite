@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { ForwardArrow } from "@/components/ui/icons";
 import { format } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { withBasePath } from "@/lib/base-path";
 import { cn } from "@/lib/utils";
 import type { ImageAsset } from "@/types";
 
@@ -83,7 +84,7 @@ function RealWorkCard({ item, dict }: { item: RealWorkItem; dict: Dictionary }) 
         </h3>
         <p className="mt-1.5 text-sm text-ivory/70">{item.note}</p>
         <a
-          href={item.href}
+          href={withBasePath(item.href)}
           {...(published && { target: "_blank", rel: "noopener noreferrer" })}
           className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold/45 px-5 py-2.5 text-sm font-semibold text-[#e2c27e] transition duration-300 group-hover:border-gold group-hover:bg-gold/10 after:absolute after:inset-0 after:rounded-[1.75rem] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-gold"
         >

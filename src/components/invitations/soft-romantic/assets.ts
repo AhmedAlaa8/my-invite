@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import type { Locale } from "@/types";
 import type { SoftRomanticInvitation } from "@/types/garden-arch";
 import { templateView, type TemplateView } from "../garden-arch/view";
@@ -8,7 +9,7 @@ import { softRomanticCopy } from "./copy";
  * studio's blush & pearl design by scripts/prepare-soft-romantic-assets.mjs, with feathered
  * edges. Both grow from a corner: the bouquet from its top-left, the sprig from its bottom-right.
  */
-const BASE = "/images/templates/soft-romantic";
+const BASE = withBasePath("/images/templates/soft-romantic");
 
 export const SOFT_ROMANTIC_ASSETS = {
   bouquet: { src: `${BASE}/bouquet-corner.webp`, width: 600, height: 360 },

@@ -1,8 +1,8 @@
-# My Invite
+# Daawati · دعوتي
 
 A **portfolio** of premium digital wedding invitations and personal entry passes — a bilingual (Arabic RTL / English LTR) gallery where every invitation opens as a complete wedding website, drawn in the visual language of its own card. There is deliberately **no commerce**: no request, inquiry or checkout flow.
 
-Built with **Next.js 16 (App Router, Cache Components)**, React 19, TypeScript (strict), Tailwind CSS 4 and Lucide icons. Every page is prerendered; only the two form endpoints run on the server.
+Built with **Next.js 16 (App Router)**, React 19, TypeScript (strict), Tailwind CSS 4 and Lucide icons. The site is a **static export** deployed to GitHub Pages at <https://ahmedalaa8.github.io/my-invite/> — there is no server, API route or database (see "Deployment").
 
 ---
 
@@ -11,14 +11,13 @@ Built with **Next.js 16 (App Router, Cache Components)**, React 19, TypeScript (
 ```bash
 npm install          # Node ≥ 20.9 (tested on 20.14). See "Environment notes".
 cp .env.example .env.local   # optional — see "Environment variables"
-npm run dev          # http://localhost:3000  → redirects to /ar or /en
+npm run dev          # http://localhost:3000/my-invite/ar
 ```
 
 | Command              | What it does                                                                                    |
 | -------------------- | ----------------------------------------------------------------------------------------------- |
 | `npm run dev`        | Development server                                                                              |
-| `npm run build`      | Production build (fails if any page stops being fully static)                                   |
-| `npm run start`      | Serve the production build                                                                      |
+| `npm run build`      | Static export into `out/` (served under the `/my-invite` base path)                             |
 | `npm run lint`       | ESLint (Next core-web-vitals + TypeScript rules)                                                |
 | `npm run typecheck`  | Generate route types, then `tsc --noEmit`                                                       |
 | `npm run test`       | Vitest unit + component tests (131 tests)                                                       |
@@ -41,10 +40,9 @@ npm run dev          # http://localhost:3000  → redirects to /ar or /en
 | `/{locale}/demo/yousef-maryam` | Former demo-only address of the approved design — permanent redirect (308) to `/{locale}/invitations/yousef-maryam`                                                           |
 | `/{locale}/passes`             | Entry-pass gallery                                                                                                                                                            |
 | `/{locale}/passes/{slug}`      | Personal entry-pass demo with a labelled scanning walkthrough                                                                                                                 |
-| `/api/rsvp`                    | Route Handler: Zod validation → webhook delivery or honest demo mode                                                                                                          |
 | `/sitemap.xml`, `/robots.txt`  | Metadata routes with hreflang alternates                                                                                                                                      |
 
-URLs without a locale (e.g. `/designs/ahmed-abeer`) are redirected by `src/proxy.ts` to Arabic, or English when the browser prefers it (a `locale` cookie remembers the visitor's switch).
+Arabic is the default language. The site root (`public/index.html`) opens `/ar/`, or `/en/` when the visitor chose English with the language switcher (a `locale` cookie). URLs without a locale (e.g. `/designs/ahmed-abeer`) and old links to published invitations are redirected in the browser by the 404 page (`src/app/global-not-found.tsx`).
 
 ### Default design: Garden Arch (Yousef & Maryam)
 
@@ -105,7 +103,6 @@ src/
 │   ├── [locale]/                 # root layout (html lang/dir), not-found, error, loading
 │   │   ├── (site)/               # pages with site header/footer: home, designs, passes
 │   │   └── (demo)/               # full-screen demos: invitations/[slug], passes/[slug]
-│   ├── api/rsvp/route.ts
 │   ├── global-not-found.tsx      # bilingual 404 for URLs that match no route
 │   ├── sitemap.ts, robots.ts, icon.svg
 ├── components/
@@ -125,7 +122,6 @@ src/
 ├── assets/fonts/      self-hosted OFL fonts (+ LICENSES.txt)
 ├── styles/globals.css design tokens (Tailwind @theme)
 ├── types/index.ts     data model
-└── proxy.ts           locale redirect
 public/images/{invitations,entry-passes,thumbnails,qr,og}/
 tests/{unit,components,e2e}/
 scripts/{prepare-assets,lighthouse}.mjs
@@ -165,9 +161,19 @@ At runtime `next/image` serves AVIF/WebP at responsive sizes; only the LCP image
 
 ---
 
+## Deployment (GitHub Pages)
+
+`.github/workflows/nextjs.yml` runs on every push to `master` (or manually): `npm ci` → `npm run build` → uploads `out/` → deploys with GitHub Pages Actions. One-time setup: **Settings → Pages → Source: GitHub Actions**.
+
+- `next.config.ts`: `output: "export"`, `basePath: "/my-invite"`, `trailingSlash: true` (every page is `…/index.html`, so direct visits and refreshes work), `images.unoptimized: true`.
+- Plain asset URLs (images, downloads, full-page navigations) get the base path from `withBasePath()` in `src/lib/base-path.ts`; `next/link` adds it on its own.
+- `NEXT_PUBLIC_SITE_URL` is the **origin only** (`https://ahmedalaa8.github.io`); the base path is added by the app.
+
 ## Backend integration & demo mode
 
-There is no database. RSVP submissions are validated with the same Zod schemas on the client (instant feedback) and in the Route Handlers (source of truth), then passed to `src/lib/server/submissions.ts`:
+The deployed site has **no backend**: RSVP forms validate in the browser and then say plainly that nothing was sent (demo mode). The server-side code below (`src/lib/server/`) is kept, with its tests, for a future backend deployment; it is not wired to any route in the static export.
+
+RSVP submissions were validated with the same Zod schemas on the client and on the server, then passed to `src/lib/server/submissions.ts`:
 
 | Situation                              | Response                         | What the visitor sees                         |
 | -------------------------------------- | -------------------------------- | --------------------------------------------- |
@@ -180,16 +186,15 @@ Also: 16 KB body limit, JSON-only, honeypot field, `Cache-Control: no-store`.
 
 ### Environment variables
 
-| Variable               | Purpose                                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, Open Graph, sitemap, robots (defaults to `http://localhost:3000`) |
-| `RSVP_WEBHOOK_URL`     | Where validated RSVPs are POSTed (JSON). Unset → demo mode                                          |
-| `WEBHOOK_SECRET`       | Optional `Authorization: Bearer` token for the webhook                                              |
+| Variable               | Purpose                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL` | Public origin (no path) for canonical URLs, Open Graph, sitemap, robots (defaults to `http://localhost:3000`) |
+| `RSVP_WEBHOOK_URL`     | Where validated RSVPs are POSTed (JSON). Unset → demo mode                                                    |
+| `WEBHOOK_SECRET`       | Optional `Authorization: Bearer` token for the webhook                                                        |
 
 ### TODO — what remains for production
 
 - **RSVP persistence & guest management:** point `RSVP_WEBHOOK_URL` at a real store (or replace `deliver()` with a database), plus an admin view.
-- **Rate limiting** for `/api/rsvp` at the edge.
 - **Entry-pass validation is a visual simulation only.** Real entry control needs: a pass record per guest, server-generated signed QR tokens, server-side verification at the door, entry status with check-in timestamp, and duplicate-scan protection. The demo never claims a guest was verified.
 - **Map links:** only Ahmed & Abeer has a verified Google Maps URL; add `venue.mapsUrl` per event once confirmed.
 - **Ahmed & Abeer:** confirm the start time (then add `times` and set `timeConfirmed: true`), and decide whether the final card's QR should open `?games=1#rsvp` (see findings above).

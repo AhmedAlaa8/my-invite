@@ -196,7 +196,7 @@ export function PassSite({ design }: { design: PassDesign }) {
         <Ornament />
         {couple && <p className={cn(nameClass[theme.nameStyle], "mt-4 !text-4xl")}>{couple}</p>}
         <p className="mt-8 text-xs tracking-[0.3em] text-(--inv-hero-muted) uppercase" dir="ltr">
-          My Invite
+          Daawati
         </p>
       </footer>
     </div>

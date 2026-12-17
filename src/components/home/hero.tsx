@@ -14,6 +14,7 @@ import {
 import { ButtonLink } from "@/components/ui/button";
 import { PhoneFrame } from "@/components/ui/phone-frame";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { withBasePath } from "@/lib/base-path";
 import { routes } from "@/lib/routes";
 import type { Design, ImageAsset, Locale } from "@/types";
 
@@ -24,7 +25,7 @@ import type { Design, ImageAsset, Locale } from "@/types";
  * match its top bar. To change it: same proportions, replace the file and these values.
  */
 export const HERO_PHONE_SCREEN: ImageAsset & { background: string } = {
-  src: "/images/hero/phone-screen.c1fb04ee.webp",
+  src: withBasePath("/images/hero/phone-screen.c1fb04ee.webp"),
   width: 881,
   height: 1786,
   background: "#192e19",

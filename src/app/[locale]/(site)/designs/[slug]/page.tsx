@@ -19,7 +19,7 @@ import { printedDate } from "@/lib/event-time";
 import { languagesLabel } from "@/lib/gallery";
 import { cardStatusLabels, toGalleryItem } from "@/lib/gallery-items";
 import { imageSizes } from "@/lib/images";
-import { pageMetadata, siteUrl } from "@/lib/metadata";
+import { absoluteUrl, pageMetadata, siteUrl } from "@/lib/metadata";
 import { designDestination, routes } from "@/lib/routes";
 import type { Design } from "@/types";
 
@@ -63,7 +63,7 @@ export default async function DesignPage({ params }: PageProps<"/[locale]/design
   const original = design.images.original;
   const related = getRelatedDesigns(design).map((d) => toGalleryItem(d, locale));
   const members = design.type === "collection" ? getCollectionMembers(design) : [];
-  const pageUrl = new URL(routes.design(locale, slug), siteUrl).toString();
+  const pageUrl = absoluteUrl(routes.design(locale, slug));
   const languages = languagesLabel({ languages: design.languages ?? [design.language] }, dict.labels.languages);
   const isDefault = design.type === "invitation" && !!design.isDefault;
   /** A bilingual website's version in the other site language. */
@@ -89,7 +89,7 @@ export default async function DesignPage({ params }: PageProps<"/[locale]/design
             inLanguage: design.language,
             genre: dict.labels.categories[category],
             url: pageUrl,
-            creator: { "@type": "Organization", name: "My Invite" },
+            creator: { "@type": "Organization", name: dict.meta.siteName },
           },
           {
             "@context": "https://schema.org",
@@ -99,13 +99,13 @@ export default async function DesignPage({ params }: PageProps<"/[locale]/design
                 "@type": "ListItem",
                 position: 1,
                 name: dict.nav.home,
-                item: new URL(localizedPath(locale), siteUrl).toString(),
+                item: absoluteUrl(localizedPath(locale)),
               },
               {
                 "@type": "ListItem",
                 position: 2,
                 name: dict.design.gallery,
-                item: new URL(routes.designs(locale), siteUrl).toString(),
+                item: absoluteUrl(routes.designs(locale)),
               },
               { "@type": "ListItem", position: 3, name: design.title[locale], item: pageUrl },
             ],

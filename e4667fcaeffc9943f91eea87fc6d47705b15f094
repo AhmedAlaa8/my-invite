@@ -1,7 +1,0 @@
-.next
-node_modules
-public
-reports
-src/data/image-manifest.generated.ts
-src/assets/fonts
-package-lock.json
